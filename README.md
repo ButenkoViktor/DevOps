@@ -46,7 +46,7 @@ Te same testy odpalają się w pipeline CI przy pull requeście do `main`.
   
 Aplikacja po wdrożeniu CD:  
   
-****[https://devops-viktor64325.azurewebsites.net****](https://devops-viktor64325.azurewebsites.net**)  
+**[https://devops-viktor64325.azurewebsites.net](https://devops-viktor64325.azurewebsites.net**)**  
   
 Przykłady:  
   
