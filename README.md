@@ -42,5 +42,19 @@ Te same testy odpalają się w pipeline CI przy pull requeście do `main`.
 
 ---
 
+## Wdrożenie (Azure)  
+  
+Aplikacja po wdrożeniu CD:  
+  
+****[https://devops-viktor64325.azurewebsites.net****](https://devops-viktor64325.azurewebsites.net**)  
+  
+Przykłady:  
+  
+- `/`  
+- `/health`  
+- `/api/products`  
+  
+CD: workflow `.github/workflows/cd.yml` — deploy po pushu na `main` (GitHub Actions, App Service, region Sweden Central).  
+  
 **Autor:** Viktor Butenko  
 Nr albumu:64325
