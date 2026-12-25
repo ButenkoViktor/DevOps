@@ -100,9 +100,20 @@ Obraz budowany z katalogu `src/ProductApi` (multi-stage: SDK → aspnet, port **
 cd src/ProductApi  
 docker build -t productapi:1.0 .  
 docker run -p 8080:8080 --name productapi productapi:1.0  
----  
   
-Autor
-
-**Viktor Butenko**   
+```  
+---  
+## Sekrety (GitHub Actions)  
+  
+Dane wrażliwe **nie trafiają do repozytorium** — tylko do Settings → Secrets and variables → Actions  
+-`AZURE_WEBAPP_PUBLISH_PROFILE` Profil publikowania z Azure (App Service)   
+-`AZURE_WEBAPP_NAME`  Nazwa aplikacji  
+Workflow **CD** `.github/workflows/cd.yml`) korzysta z tych secretów przy deployu.  
+  
+---  
+## Autor  
+  
+**Viktor Butenko**     
 Nr albumu **64325**
+
+  
