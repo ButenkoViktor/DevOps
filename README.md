@@ -110,10 +110,22 @@ Dane wrażliwe **nie trafiają do repozytorium** — tylko do Settings → Secre
 -`AZURE_WEBAPP_NAME`  Nazwa aplikacji  
 Workflow **CD** `.github/workflows/cd.yml`) korzysta z tych secretów przy deployu.  
   
+
+---
+
+---
+
+## Monitoring i logi
+
+**Health:** [https://devops-viktor64325.azurewebsites.net/health](https://devops-viktor64325.azurewebsites.net/health)  
+
+**Logi:** Azure → App Service → *Log stream*. Zapis do pliku w *App Service logs*.
+
 ---  
-## Autor  
   
-**Viktor Butenko**     
+##Autor
+
+**Viktor Butenko**  
 Nr albumu **64325**
 
   
