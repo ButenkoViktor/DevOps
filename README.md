@@ -91,7 +91,18 @@ az deployment group create --resource-group rg-devops-viktor64325 --template-fil
 
 ---
 
-## Autor
+  
+*## Docker*  
+  
+Obraz budowany z katalogu `src/ProductApi` (multi-stage: SDK → aspnet, port **8080**).  
+  
+```bash  
+cd src/ProductApi  
+docker build -t productapi:1.0 .  
+docker run -p 8080:8080 --name productapi productapi:1.0  
+---  
+  
+Autor
 
 **Viktor Butenko**   
 Nr albumu **64325**
