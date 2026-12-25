@@ -1,6 +1,8 @@
 # DevOps — projekt ProductAPI
 
-Projekt końcowy z przedmiotu *Cykl życia i narzędzia DevOps*. Prosta API produktów na [ASP.NET](http://ASP.NET) Core 8, CI w GitHub Actions, później wdrożenie na Azure.
+Projekt końcowy z przedmiotu *Cykl życia i narzędzia DevOps*. Prosta API produktów na **[ASP.NET](http://ASP.NET) Core 10** z testami, pipeline CI/CD w GitHub Actions oraz wdrożeniem na **Azure App Service**.
+
+---
 
 ## Endpointy
 
@@ -8,13 +10,15 @@ Projekt końcowy z przedmiotu *Cykl życia i narzędzia DevOps*. Prosta API prod
 
 GET | `/` | Informacja, że API działa 
 
-GET | `/health` | Status (pod deploy) 
+GET | `/health` | Status (przydaje się po deployu) 
 
 GET | `/api/products` | Lista produktów 
 
+---
+
 ## Uruchomienie lokalne
 
-Wymagania: .NET 8 SDK.
+**Wymagania:** .NET 10 SDK
 
 ```bash
 
@@ -26,11 +30,13 @@ dotnet run
 
 Adres pojawi się w konsoli (np. `http://localhost:5022`).
 
+---
+
 ## Testy
 
-W projekcie jest `ProductApi.Tests` (xUnit) — minimum 2 testy na endpointy API.
+Projekt `ProductApi.Tests` (xUnit) — testy endpointów API.
 
-Z katalogu głównego repozytorium (obok `DevOps.sln`):
+Z katalogu głównego repozytorium (tam gdzie `DevOps.sln`):
 
 ```bash
 
@@ -38,23 +44,54 @@ dotnet test
 
 ```
 
-Te same testy odpalają się w pipeline CI przy pull requeście do `main`.
+Te same testy uruchamiają się w **CI** przy pull requeście do gałęzi `main`.
 
 ---
 
-## Wdrożenie (Azure)  
+## CI / CD
+
+CI | `.github/workflows/ci.yml` | Pull request do `main` — build i testy 
+
+CD | `.github/workflows/cd.yml` | Push na `main` — deploy na Azure
+
+Dane do deployu (publish profile, nazwa aplikacji) są w **GitHub → Settings → Secrets**, nie w repozytorium.
+
+---
+
+## Wdrożenie (Azure)
+
+**Aplikacja (produkcja):**  
+
+[https://devops-viktor64325.azurewebsites.net](https://devops-viktor64325.azurewebsites.net)
+
+Przykłady:
+
+- [https://devops-viktor64325.azurewebsites.net/](https://devops-viktor64325.azurewebsites.net/)
+
+
+- [https://devops-viktor64325.azurewebsites.net/health](https://devops-viktor64325.azurewebsites.net/health)
+
+
+- [https://devops-viktor64325.azurewebsites.net/api/products](https://devops-viktor64325.azurewebsites.net/api/products)
+
   
-Aplikacja po wdrożeniu CD:  
-  
-**[https://devops-viktor64325.azurewebsites.net](https://devops-viktor64325.azurewebsites.net**)**  
-  
-Przykłady:  
-  
-- `/`  
-- `/health`  
-- `/api/products`  
-  
-CD: workflow `.github/workflows/cd.yml` — deploy po pushu na `main` (GitHub Actions, App Service, region Sweden Central).  
-  
-**Autor:** Viktor Butenko  
-Nr albumu:64325
+**Infrastruktura (IaC):** `infra/main.bicep`  
+
+Grupa zasobów: `rg-devops-viktor64325`, region: **Sweden Central**
+
+Wdrożenie szablonu:
+
+```bash
+
+az deployment group what-if --resource-group rg-devops-viktor64325 --template-file infra/main.bicep
+
+az deployment group create --resource-group rg-devops-viktor64325 --template-file infra/main.bicep --name bicep-devops-64325
+
+```
+
+---
+
+## Autor
+
+**Viktor Butenko**   
+Nr albumu **64325**
