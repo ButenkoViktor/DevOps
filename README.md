@@ -1,10 +1,6 @@
-# # DevOps 
+# DevOps — ProductAPI
 
-Projekt końcowy z przedmiotu *Cykl życia i narzędzia DevOps*. Prosta API produktów na **[ASP.NET](http://ASP.NET) Core 10** z testami, pipeline CI/CD w GitHub Actions oraz wdrożeniem na **Azure App Service**.
-
-**Autor:** Viktor Butenko  
-
-**Nr albumu:** 64325
+Projekt końcowy z przedmiotu Cykl życia i narzędzia DevOps. Prosta API produktów na [ASP.NET](http://ASP.NET) Core 10 z testami, pipeline CI/CD w GitHub Actions oraz wdrożeniem na Azure App Service.
 
 ---
 
@@ -14,20 +10,82 @@ Projekt końcowy z przedmiotu *Cykl życia i narzędzia DevOps*. Prosta API prod
 
 |--------|---------|------|
 
-| GET | `/` | Informacja, że API działa |
+| GET | / | Informacja, że API działa |
 
-| GET | `/health` | Status (przydaje się po deployu) |
+| GET | /health | Status aplikacji (health check po deployu) |
 
-| GET | `/api/products` | Lista produktów (5 pozycji) |
+| GET | /api/products | Lista produktów (5 pozycji w pamięci API) |
 
 ---
 
 ## Uruchomienie lokalne
 
-**Wymagania:** .NET 10 SDK
+Wymagania: .NET 10 SDK
 
-```bash
+    cd src/ProductApi
 
-cd src/ProductApi
+    dotnet run
 
-dotnet run
+Adres pojawi się w konsoli (np. [http://localhost:5022](http://localhost:5022)). Sprawdź /health i /api/products.
+
+---
+
+## Testy
+
+Z katalogu głównego repozytorium (tam gdzie DevOps.sln):
+
+    dotnet test
+
+Te same testy uruchamiają się w CI przy pull requeście do gałęzi main.
+
+---
+
+## CI / CD
+
+| Workflow | Plik | Kiedy |
+
+|----------|------|--------|
+
+| CI | .github/workflows/ci.yml | Pull request do main — build i testy |
+
+| CD | .github/workflows/cd.yml | Push na main — deploy na Azure |
+
+Dane do deployu są w GitHub → Settings → Secrets, nie w repozytorium.
+
+---
+
+## Wdrożenie (Azure)
+
+Aplikacja działa na Azure App Service (Linux, .NET 10). Po merge do gałęzi main workflow CD (.github/workflows/cd.yml) publikuje API i wrzuca paczkę na serwer.
+
+| | |
+
+|---|---|
+
+| Grupa zasobów | rg-devops-viktor64325 |
+
+| Region | Sweden Central |
+
+| App Service | devops-viktor64325 |
+
+Szybkie linki (produkcja):
+
+| Ścieżka | Adres |
+
+|---------|--------|
+
+| Strona główna API | [https://devops-viktor64325.azurewebsites.net/](https://devops-viktor64325.azurewebsites.net/) |
+
+| Health | [https://devops-viktor64325.azurewebsites.net/health](https://devops-viktor64325.azurewebsites.net/health) |
+
+| Produkty | [https://devops-viktor64325.azurewebsites.net/api/products](https://devops-viktor64325.azurewebsites.net/api/products) |
+
+Po deployu sprawdzam /health i /api/products — jeśli JSON wraca, pipeline CD zadziałał.
+
+---
+
+## Autor
+
+Viktor Butenko  
+
+Nr albumu 64325
