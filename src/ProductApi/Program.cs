@@ -16,6 +16,13 @@ app.MapGet("/", () => Results.Ok(new { message = "Product API", version }));
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", version }));
 app.MapGet("/api/products", () => products);
 
+app.Use(async (context, next) =>
+{
+    var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+    logger.LogInformation("{Method} {Path}", context.Request.Method, context.Request.Path);
+    await next();
+});
+
 app.Run();
 
 public record Product(int Id, string Name, decimal Price);
