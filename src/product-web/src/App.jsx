@@ -2,13 +2,27 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import reactLogo from "./assets/react.svg";
 
+const emptyCart = {
+  items: [],
+  subtotal: 0,
+  discountPercent: 0,
+  discountAmount: 0,
+  total: 0,
+  promoCode: null,
+};
+
 export default function App() {
   const [products, setProducts] = useState([]);
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(emptyCart);
   const [cartOpen, setCartOpen] = useState(false);
   const [promoCode, setPromoCode] = useState("");
   const [promoMessage, setPromoMessage] = useState("");
   const [loading, setLoading] = useState(true);
+
+  const loadCart = () =>
+    fetch("/api/cart")
+      .then((r) => r.json())
+      .then(setCart);
 
   useEffect(() => {
     fetch("/api/products")
@@ -17,22 +31,34 @@ export default function App() {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    loadCart();
+  }, []);
+
   const addToCart = (product) => {
-    setCart((prev) => {
-      const existing = prev.find((i) => i.id === product.id);
-      if (existing) {
-        return prev.map((i) =>
-          i.id === product.id ? { ...i, qty: i.qty + 1 } : i
-        );
-      }
-      return [...prev, { ...product, qty: 1 }];
-    });
+    fetch("/api/cart/items", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ productId: product.id, quantity: 1 }),
+    })
+      .then((r) => r.json())
+      .then(setCart);
+  };
+
+  const removeOne = (productId) => {
+    fetch(`/api/cart/items/${productId}`, { method: "DELETE" })
+      .then((r) => r.json())
+      .then(setCart);
   };
 
   const clearCart = () => {
-    setCart([]);
-    setPromoCode("");
-    setPromoMessage("");
+    fetch("/api/cart", { method: "DELETE" })
+      .then((r) => r.json())
+      .then((data) => {
+        setCart(data);
+        setPromoCode("");
+        setPromoMessage("");
+      });
   };
 
   const activatePromo = () => {
@@ -41,19 +67,37 @@ export default function App() {
       setPromoMessage("Podaj kod rabatowy.");
       return;
     }
-    setPromoMessage(
-      `Kod „${code}” — walidacja i rabat w następnym kroku (#20).`
-    );
+    fetch("/api/cart/promo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    })
+      .then((r) => r.json())
+      .then((res) => {
+        setCart(res.cart);
+        if (res.valid) {
+          setPromoMessage(
+            `Rabat ${res.cart.discountPercent}% (−${res.cart.discountAmount.toFixed(2)} zł)`
+          );
+        } else {
+          setPromoMessage(res.message ?? "Nieprawidłowy kod.");
+        }
+      });
   };
 
-  const cartCount = cart.reduce((s, i) => s + i.qty, 0);
-  const cartTotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const cartCount = cart.items.reduce((s, i) => s + i.quantity, 0);
 
   return (
     <div className="layout">
       <header className="topbar">
         <div className="brand">
-          <img src={reactLogo} alt="React Logo" className="brand-logo" width={36} height={36} />
+          <img
+            src={reactLogo}
+            alt=""
+            className="brand-logo"
+            width={36}
+            height={36}
+          />
           <h1>SlotTech</h1>
         </div>
         <button
@@ -123,22 +167,44 @@ export default function App() {
           </button>
         </div>
 
-        {cart.length === 0 ? (
+        {cart.items.length === 0 ? (
           <p className="muted">Koszyk jest pusty</p>
         ) : (
           <>
             <ul className="cart-list">
-              {cart.map((i) => (
+              {cart.items.map((i) => (
                 <li key={i.id}>
                   <span>{i.name}</span>
-                  <span>
-                    {i.qty} × {i.price.toFixed(2)} zł
+                  <span className="cart-line-actions">
+                    <button
+                      type="button"
+                      className="btn-minus"
+                      onClick={() => removeOne(i.id)}
+                      aria-label="Usuń jedną sztukę"
+                    >
+                      −
+                    </button>
+                    {i.quantity} × {i.price.toFixed(2)} zł
                   </span>
                 </li>
               ))}
             </ul>
             <p className="cart-total">
-              Razem: <strong>{cartTotal.toFixed(2)} zł</strong>
+              Suma: {cart.subtotal.toFixed(2)} zł
+              {cart.discountAmount > 0 && (
+                <>
+                  <br />
+                  Rabat: −{cart.discountAmount.toFixed(2)} zł
+                  <br />
+                  Razem: <strong>{cart.total.toFixed(2)} zł</strong>
+                </>
+              )}
+              {cart.discountAmount === 0 && (
+                <>
+                  <br />
+                  Razem: <strong>{cart.total.toFixed(2)} zł</strong>
+                </>
+              )}
             </p>
             <button type="button" className="btn-clear" onClick={clearCart}>
               Wyczyść koszyk
@@ -151,7 +217,7 @@ export default function App() {
           <div className="promo-row">
             <input
               type="text"
-              placeholder="np. SlotTech10"
+              placeholder="SlotTech10 lub SlotTech50"
               value={promoCode}
               onChange={(e) => {
                 setPromoCode(e.target.value);
@@ -175,7 +241,6 @@ export default function App() {
             {promoMessage}
           </p>
         )}
-       
       </aside>
     </div>
   );
