@@ -6,15 +6,11 @@ Projekt końcowy z przedmiotu Cykl życia i narzędzia DevOps. Prosta API produk
 
 ## Endpointy
 
-| Metoda | Ścieżka | Opis |
+ GET | / | Informacja, że API działa 
 
-|--------|---------|------|
+GET | /health | Status aplikacji (health check po deployu) 
 
-| GET | / | Informacja, że API działa |
-
-| GET | /health | Status aplikacji (health check po deployu) |
-
-| GET | /api/products | Lista produktów (5 pozycji w pamięci API) |
+GET | /api/products | Lista produktów (5 pozycji w pamięci API) 
 
 ---
 
@@ -42,13 +38,9 @@ Te same testy uruchamiają się w CI przy pull requeście do gałęzi main.
 
 ## CI / CD
 
-| Workflow | Plik | Kiedy |
+CI | .github/workflows/ci.yml | Pull request do main — build i testy 
 
-|----------|------|--------|
-
-| CI | .github/workflows/ci.yml | Pull request do main — build i testy |
-
-| CD | .github/workflows/cd.yml | Push na main — deploy na Azure |
+CD | .github/workflows/cd.yml | Push na main — deploy na Azure 
 
 Dane do deployu są w GitHub → Settings → Secrets, nie w repozytorium.
 
@@ -58,32 +50,41 @@ Dane do deployu są w GitHub → Settings → Secrets, nie w repozytorium.
 
 Aplikacja działa na Azure App Service (Linux, .NET 10). Po merge do gałęzi main workflow CD (.github/workflows/cd.yml) publikuje API i wrzuca paczkę na serwer.
 
-| | |
 
-|---|---|
 
-| Grupa zasobów | rg-devops-viktor64325 |
+Grupa zasobów -> rg-devops-viktor64325 
 
-| Region | Sweden Central |
+Region -> Sweden Central 
 
-| App Service | devops-viktor64325 |
+App Service -> devops-viktor64325
 
-Szybkie linki (produkcja):
+Szybkie linki :
 
-| Ścieżka | Adres |
+Strona główna API | [https://devops-viktor64325.azurewebsites.net/](https://devops-viktor64325.azurewebsites.net/) 
 
-|---------|--------|
+Health | [https://devops-viktor64325.azurewebsites.net/health](https://devops-viktor64325.azurewebsites.net/health) 
 
-| Strona główna API | [https://devops-viktor64325.azurewebsites.net/](https://devops-viktor64325.azurewebsites.net/) |
-
-| Health | [https://devops-viktor64325.azurewebsites.net/health](https://devops-viktor64325.azurewebsites.net/health) |
-
-| Produkty | [https://devops-viktor64325.azurewebsites.net/api/products](https://devops-viktor64325.azurewebsites.net/api/products) |
+Produkty | [https://devops-viktor64325.azurewebsites.net/api/products](https://devops-viktor64325.azurewebsites.net/api/products) 
 
 Po deployu sprawdzam /health i /api/products — jeśli JSON wraca, pipeline CD zadziałał.
 
 ---
 
+## Infrastruktura (Bicep)
+
+Szablon: `infra/main.bicep` — App Service Plan (Linux) i Web App.
+
+Grupa zasobów: `rg-devops-viktor64325`, region: **Sweden Central**.
+
+```bash
+
+az deployment group what-if --resource-group rg-devops-viktor64325 --template-file infra/main.bicep
+
+az deployment group create --resource-group rg-devops-viktor64325 --template-file infra/main.bicep --name bicep-devops-64325  
+```  
+  
+*Szablon opisuje te same zasoby co wdrożenie ręczne/CD”*, bo grupa i aplikacja **już istnieją** — `what-if` pokaże głównie *no change* albo drobne różnice, a `create` zaktualizuje szablonem.  
+---  
 ## Autor
 
 Viktor Butenko  
