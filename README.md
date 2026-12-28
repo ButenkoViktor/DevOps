@@ -102,32 +102,64 @@ Szablon opisuje te same zasoby co wdrożenie ręczne/CD”, bo grupa i aplikacja
 
 ## Docker
 
-Obraz budowany z katalogu `src/ProductApi` .
+Obraz budowany z katalogu `src/ProductApi` (multi-stage, port **8080**).
 
-    cd src/ProductApi
+```bash
 
-    docker build -t productapi:1.0 .
+cd src/ProductApi
 
-    docker run -p 8080:8080 --name productapi productapi:1.0
+docker build -t productapi:1.0 .
 
-Te same endpointy co przy `dotnet run`, np. `http://localhost:8080/api/products`.
+docker run -p 8080:8080 --name productapi productapi:1.0
+
+```
+
+Te same endpointy co przy `dotnet run`, np. [[http://localhost:8080/api/products](http://localhost:8080/api/products)](http://localhost:8080/api/products](http://localhost:8080/api/products)).
 
 Pliki: `Dockerfile`, `.dockerignore` (bez `bin/` i `obj/` w obrazie).
 
 ---
 
----  
+## Monitoring i logi
+
+Health check | `GET /health` — status po deployu 
+
+Produkcja | [[devops-viktor64325.azurewebsites.net/health](https://devops-viktor64325.azurewebsites.net/health)](http://devops-viktor64325.azurewebsites.net/health](https://devops-viktor64325.azurewebsites.net/health)) 
+
+Logi na żywo | Azure Portal → App Service **devops-viktor64325** → **Monitoring** → **Log stream** 
+
+Pliki logów | **App Service logs** → Application logging → File System (włączone) 
+
+Logi z [ASP.NET](http://ASP.NET) Core idą na konsolę kontenera — widać je w Log stream po wejściu na endpointy API.
+
+---
+
+## Frontend — SlotTech 
+
+Projekt: `src/product-web` (React + Vite).
+
+Przy `npm run dev` plik `vite.config.js` przekierowuje `/api` na App Service w Azure.
+
+**Wymagania:** Node.js (LTS).
+
   
-*## Monitoring i logi*  
-  
-- **Health check:** `GET /health` — status aplikacji.  
-- **Produkcja:** [https://devops-viktor64325.azurewebsites.net/health](https://devops-viktor64325.azurewebsites.net/health)  
-- **Azure:** App Service → *Monitoring* → **Log stream** (logi na żywo). W *App Service logs* włączone logowanie do pliku (File System, retention kilka dni).  
-- Logi z [ASP.NET](http://ASP.NET) Core trafiają na konsolę kontenera — widać je w Log stream po wejściu na endpointy API.  
-  
+```bash
+
+cd src/product-web
+
+npm install
+
+npm run dev
+
+```
+
+Pipeline **CD** na razie publikuje tylko **ProductAPI**; front uruchamiam lokalnie. 
+
 ---
 
   
-Viktor Butenko  
+## Autor
 
-Nr albumu 64325
+**Viktor Butenko**  
+
+Nr albumu **64325**
