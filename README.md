@@ -43,17 +43,18 @@ CI | .github/workflows/ci.yml | Pull request do main — build i testy
 CD | .github/workflows/cd.yml | Push na main — deploy na Azure 
 
 Dane do deployu są w GitHub → Settings → Secrets, nie w repozytorium.  
-  
----  
-  
-## GitHub Secrets  
-Dane do wdrożenia na Azure **nie są w repozytorium** — tylko w    
-****GitHub → repo DevOps → Settings → Secrets and variables → Actions → Repository secrets****.  
-  
+
+---
+
+## GitHub Secrets
+
+Dane do wdrożenia na Azure **nie są w repozytorium** — tylko w  
+**GitHub → repo DevOps → Settings → Secrets and variables → Actions → Repository secrets**.  
+
 Workflow CD `.github/workflows/cd.yml`) używa:  
 `AZURE_WEBAPP_NAME` | Nazwa App Service  
 `AZURE_WEBAPP_PUBLISH_PROFILE` | Zawartość pliku *Download publish profile* z portalu Azure (XML)   
-  
+
 Sekrety ustawiam ręcznie w GitHubie (jednorazowo). Pipeline CD bierze je jako `${{ secrets.NAZWA }}` — nie trzeba ich duplikować w plikach workflow poza odwołaniem.
 
 ---
@@ -115,7 +116,16 @@ Pliki: `Dockerfile`, `.dockerignore` (bez `bin/` i `obj/` w obrazie).
 
 ---
 
-## Autor
+---  
+  
+*## Monitoring i logi*  
+  
+- **Health check:** `GET /health` — status aplikacji.  
+- **Produkcja:** [https://devops-viktor64325.azurewebsites.net/health](https://devops-viktor64325.azurewebsites.net/health)  
+- **Azure:** App Service → *Monitoring* → **Log stream** (logi na żywo). W *App Service logs* włączone logowanie do pliku (File System, retention kilka dni).  
+- Logi z [ASP.NET](http://ASP.NET) Core trafiają na konsolę kontenera — widać je w Log stream po wejściu na endpointy API.  
+  
+---
 
   
 Viktor Butenko  
