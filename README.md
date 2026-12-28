@@ -6,11 +6,21 @@ Projekt końcowy z przedmiotu Cykl życia i narzędzia DevOps. Prosta API produk
 
 ## Endpointy
 
- GET | / | Informacja, że API działa 
+GET | / | Informacja, że API działa
 
-GET | /health | Status aplikacji (health check po deployu) 
+GET | /health | Status aplikacji (health check po deployu)
 
-GET | /api/products | Lista produktów (5 pozycji w pamięci API) 
+GET | /api/products | Lista produktów (5 pozycji w pamięci API)
+
+GET | /api/cart | Stan koszyka (pozycje, subtotal, rabat, total)
+
+POST | /api/cart/items | Dodanie do koszyka — `{ "productId", "quantity" }`
+
+DELETE | /api/cart/items/{productId} | Minus jedna szt. danego produktu
+
+DELETE | /api/cart | Pusty koszyk
+
+POST | /api/cart/promo | Kod rabatowy `{ "code" }` — **SlotTech10** (−10%), **SlotTech50** (−50%)
 
 ---
 
