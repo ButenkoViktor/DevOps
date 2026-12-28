@@ -81,12 +81,31 @@ Grupa zasobów: `rg-devops-viktor64325`, region: **Sweden Central**.
 az deployment group what-if --resource-group rg-devops-viktor64325 --template-file infra/main.bicep
 
 az deployment group create --resource-group rg-devops-viktor64325 --template-file infra/main.bicep --name bicep-devops-64325  
-```  
-  
-*Szablon opisuje te same zasoby co wdrożenie ręczne/CD”*, bo grupa i aplikacja **już istnieją** — `what-if` pokaże głównie *no change* albo drobne różnice, a `create` zaktualizuje szablonem.  
----  
-## Autor
+```
 
+Szablon opisuje te same zasoby co wdrożenie ręczne/CD”, bo grupa i aplikacja już istnieją — what-if pokaże głównie no change albo drobne różnice, a create zaktualizuje szablonem.
+
+---
+
+## Docker
+
+Obraz budowany z katalogu `src/ProductApi` .
+
+    cd src/ProductApi
+
+    docker build -t productapi:1.0 .
+
+    docker run -p 8080:8080 --name productapi productapi:1.0
+
+Te same endpointy co przy `dotnet run`, np. `http://localhost:8080/api/products`.
+
+Pliki: `Dockerfile`, `.dockerignore` (bez `bin/` i `obj/` w obrazie).
+
+---
+
+## Autor  
+  
+  
 Viktor Butenko  
 
 Nr albumu 64325
