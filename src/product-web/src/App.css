@@ -299,3 +299,19 @@ body {
   margin: 0;
   font-size: 0.8rem;
 }
+
+cart-line-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-minus {
+  border: 1px solid #e2e6eb;
+  background: #fff;
+  border-radius: 6px;
+  width: 1.75rem;
+  height: 1.75rem;
+  cursor: pointer;
+  line-height: 1;
+}
